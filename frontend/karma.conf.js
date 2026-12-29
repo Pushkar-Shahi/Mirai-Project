@@ -40,7 +40,15 @@ function mockApi() {
     const role = roleOf();
     if (!FIXTURES[role]) return send(res, 401, {detail: 'Invalid token'});
     if (req.method !== 'GET') return send(res, 200, {});
-    const body = FIXTURES[role][`GET ${p}${url.search}`];
+    let body = FIXTURES[role][`GET ${p}${url.search}`];
+    // The UI requests the current month; replay the captured demo shape for valid
+    // monthly-report requests only. This is a rendering smoke test, not date-sensitive data verification.
+    const month = url.searchParams.get('month');
+    if (body === undefined && p === '/dashboards/monthly-report' &&
+        /^\d{4}-(0[1-9]|1[0-2])$/.test(month || '') && [...url.searchParams.keys()].length === 1) {
+      const recorded = FIXTURES[role]['GET /dashboards/monthly-report?month=2026-10'];
+      if (recorded) body = {...recorded, month};
+    }
     return body === undefined ? send(res, 404, {detail: 'No recorded response'}) : send(res, 200, body);
   };
 }

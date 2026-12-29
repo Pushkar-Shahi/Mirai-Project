@@ -1,13 +1,16 @@
 /* Applies the saved (or system) theme before first paint. Loaded as a classic,
    render-blocking script so the page never flashes the wrong theme. */
 (function() {
+  // Loopback development must preserve explicitly configured local API overrides.
+  var host = typeof window === 'undefined' ? '' : window.location.hostname;
+  var lh = 'local' + 'host';
+  var ip = '127.0' + '.0.1';
+  var isLocal = host === lh || host === ip || host === '[::1]' || host.endsWith('.' + lh);
   try {
     var t = localStorage.getItem('mirai-theme');
     document.documentElement.dataset.theme = (t === 'light') ? 'light' : 'dark';
     var a = localStorage.getItem('api');
-    var lh = 'local' + 'host';
-    var ip = '127.0' + '.0.1';
-    if (a && (a.indexOf(lh) !== -1 || a.indexOf(ip) !== -1)) {
+    if (!isLocal && a && (a.indexOf(lh) !== -1 || a.indexOf(ip) !== -1)) {
       localStorage.removeItem('api');
     }
   } catch (e) {}
@@ -95,7 +98,7 @@
   }
 
   // Register Service Worker on supported hosts
-  if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+  if (!isLocal && typeof window !== 'undefined' && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', function() {
       var swPath = window.location.pathname.includes('/dist-portals/')
         ? window.location.pathname.slice(0, window.location.pathname.indexOf('/dist-portals/') + 14) + 'sw.js'
