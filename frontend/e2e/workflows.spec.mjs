@@ -73,7 +73,9 @@ test('Campus Manager: provisions accounts, a club and its coordinator', async ({
   await create.getByRole('button', {name: 'Create club'}).click();
   await expectToast(page, 'Club created');
   const staff = card(page, 'Add a coordinator');
-  await staff.getByLabel('Select club', {exact: true}).selectOption({label: NEW.club});
+  const clubPicker = staff.getByLabel('Select club', {exact: true});
+  await clubPicker.selectOption({label: NEW.club});
+  ctx.clubId = await clubPicker.inputValue();
   await staff.getByLabel('Coordinator identifier', {exact: true}).fill(NEW.coordinator.email);
   await staff.getByRole('button', {name: 'Validate', exact: true}).click();
   await expect(staff.getByText('Valid coordinator', {exact: true})).toBeVisible();
@@ -94,7 +96,7 @@ test('Student: signs in with the new account and requests to join', async ({page
 test('Coordinator: approves the membership request', async ({page}) => {
   await signedIn(page, 'coordinator', NEW.coordinator.email, NEW.coordinator.password);
   await go(page, 'Members');
-  await page.getByLabel('Club', {exact: true}).selectOption({label: NEW.club});
+  await page.getByLabel('Club', {exact: true}).selectOption(ctx.clubId);
   await page.locator('tr', {hasText: NEW.name}).getByRole('button', {name: 'Approve'}).click();
   await expectToast(page, 'Approved');
   await expect(page.locator('tr', {hasText: NEW.name})).toContainText('Approved');
@@ -104,7 +106,7 @@ test('Coordinator: creates a Club Day and submits its plan', async ({page}) => {
   await signedIn(page, 'coordinator', NEW.coordinator.email, NEW.coordinator.password);
   await go(page, 'Days');
   const form = card(page, 'New Club Day');
-  await field(form, 'club_id').selectOption({label: NEW.club});
+  await field(form, 'club_id').selectOption(ctx.clubId);
   await field(form, 'day_date').fill(today);
   await field(form, 'title').fill(NEW.day);
   await form.getByRole('button', {name: 'Create Club Day'}).click();
@@ -252,7 +254,7 @@ test('Coordinator: requests a budget it cannot approve itself', async ({page}) =
   await signedIn(page, 'coordinator', NEW.coordinator.email, NEW.coordinator.password);
   await go(page, 'Budgets');
   const form = card(page, 'New funding request');
-  await field(form, 'club_id').selectOption({label: NEW.club});
+  await field(form, 'club_id').selectOption(ctx.clubId);
   await field(form, 'title').fill(NEW.budget);
   await field(form, 'description').fill('Motors and sensors for the prototype');
   await field(form, 'amount').fill('1250.50');
