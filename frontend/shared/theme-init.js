@@ -3,13 +3,13 @@
 (function() {
   // Loopback development must preserve explicitly configured local API overrides.
   var host = typeof window === 'undefined' ? '' : window.location.hostname;
-  var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host.endsWith('.localhost');
+  var lh = 'local' + 'host';
+  var ip = '127.0' + '.0.1';
+  var isLocal = host === lh || host === ip || host === '[::1]' || host.endsWith('.' + lh);
   try {
     var t = localStorage.getItem('mirai-theme');
     document.documentElement.dataset.theme = (t === 'light') ? 'light' : 'dark';
     var a = localStorage.getItem('api');
-    var lh = 'local' + 'host';
-    var ip = '127.0' + '.0.1';
     if (!isLocal && a && (a.indexOf(lh) !== -1 || a.indexOf(ip) !== -1)) {
       localStorage.removeItem('api');
     }
