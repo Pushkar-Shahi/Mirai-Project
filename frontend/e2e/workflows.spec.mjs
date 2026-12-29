@@ -73,10 +73,13 @@ test('Campus Manager: provisions accounts, a club and its coordinator', async ({
   await create.getByRole('button', {name: 'Create club'}).click();
   await expectToast(page, 'Club created');
   const staff = card(page, 'Add a coordinator');
-  await field(staff, 'club_id').selectOption({label: NEW.club});
-  await field(staff, 'user_id').selectOption({label: `${NEW.coordinator.name} · ${NEW.coordinator.email}`});
-  await staff.getByRole('button', {name: 'Add coordinator'}).click();
-  await expectToast(page, 'Coordinator added');
+  await staff.getByLabel('Select club', {exact: true}).selectOption({label: NEW.club});
+  await staff.getByLabel('Coordinator identifier', {exact: true}).fill(NEW.coordinator.email);
+  await staff.getByRole('button', {name: 'Validate', exact: true}).click();
+  await expect(staff.getByText('Valid coordinator', {exact: true})).toBeVisible();
+  await expect(staff.getByText(NEW.coordinator.email, {exact: false})).toBeVisible();
+  await staff.getByRole('button', {name: 'Assign coordinator'}).click();
+  await expectToast(page, 'Coordinator assigned');
   await expect(card(page, 'All clubs').locator('tr', {hasText: NEW.club})).toContainText(NEW.coordinator.name);
 });
 

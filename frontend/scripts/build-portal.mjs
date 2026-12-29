@@ -325,6 +325,12 @@ async function injectPwaAssets(outDir) {
     await cp(PWA_SW_REGISTER_SRC, path.join(pwaOut, 'sw-register.js'));
   }
 
+  // The service worker and manifest reference these root-relative assets.
+  for (const name of ['sw.js', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png']) {
+    const source = path.join(PUBLIC_DIR, name);
+    if (existsSync(source)) await cp(source, path.join(outDir, name));
+  }
+
   // Resolve icons source
   if (existsSync(PWA_ICONS_SRC)) await cp(PWA_ICONS_SRC, iconsOut, {recursive: true});
 
