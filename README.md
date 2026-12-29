@@ -4,6 +4,12 @@ A multi-campus platform for club activities: join requests, club days with a rot
 
 Backend: FastAPI and PostgreSQL. Production can use Redis and Celery; local mode runs without them. Frontend: five role portals (Super Admin, Campus Manager, Advisor, Coordinator, Student), each a separate static site built from shared vanilla JavaScript modules and deployed on its own, for example to Cloudflare Pages. All five use the same API and database. The backend can also be deployed through Cloudflare Containers; see [docs/CLOUDFLARE_CONTAINERS.md](docs/CLOUDFLARE_CONTAINERS.md).
 
+## Security and deployment note
+
+This is a project/demo application. A previous commit contained an environment file; the current ignore rules exclude it, but removing a file does not revoke historical credentials. Rotate any previously used JWT, certificate and database secrets before public deployment. Use explicit production CORS origins and never seed demo accounts in a live campus environment. See [Known limitations](#known-limitations) and [Mirai update](#mirai-update-migration-011).
+
+[CI workflow](.github/workflows/ci.yml) · [Historical test report](TEST_REPORT.md)
+
 ## Role portals
 
 | Portal | Role | Source |

@@ -30,3 +30,5 @@ __pycache__/
 node_modules/
 .dev.vars
 dist-portals/
+.dev.vars.*
+!.dev.vars.example
