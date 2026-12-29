@@ -4,7 +4,13 @@
 // recorded role has no answer for.
 import {pathToFileURL} from 'node:url';
 import path from 'node:path';
+import {jest} from '@jest/globals';
 import {FAILURES, FRONTEND, flush, mountTab} from './helpers.js';
+
+// The recorded monthly-report fixtures were captured in October 2026.
+// Freeze only Date-related behavior; keep real timers so flush() and DOM async work still settle.
+beforeEach(() => jest.useFakeTimers({now: new Date('2026-10-15T12:00:00Z'), doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'nextTick', 'queueMicrotask', 'performance', 'requestAnimationFrame', 'cancelAnimationFrame']}));
+afterEach(() => jest.useRealTimers());
 
 const PORTALS = [
   ['super-admin', 'super_admin'], ['campus-manager', 'campus_admin'], ['advisor', 'advisor'], ['coordinator', 'coordinator'], ['student', 'student'],
